@@ -1,0 +1,135 @@
+# ERAM commands accepted by CRC (vNAS), from https://docs.virtualnas.net/crc/eram/
+# Data-driven so the community can fix syntax without touching code.
+# `voice: true` means the parser currently generates this command.
+# FLID = callsign, CID, or beacon code.
+
+commands:
+  - id: assigned_altitude
+    cmd: QZ
+    syntax: "QZ <altitude> <FLID>"
+    notes: "Also QZ VFR[/alt], QZ OTP, QZ <floor>B<ceiling>"
+    voice: true
+  - id: interim_altitude
+    cmd: QQ
+    syntax: "QQ <altitude> <FLID>"
+    notes: "Prefix R/L/P on altitude: reported, local interim, procedure. QQ <FLID> clears. Override is /TT or ///, not /OK."
+    voice: true
+  - id: reported_altitude
+    cmd: QR
+    syntax: "QR <altitude> <FLID>"
+  - id: heading
+    cmd: QS
+    syntax: "QS <heading> <FLID>"
+    voice: true
+  - id: speed
+    cmd: QS
+    syntax: "QS /<speed> <FLID>"
+    voice: true
+  - id: delete_heading
+    cmd: QS
+    syntax: "QS */ <FLID>"
+  - id: delete_speed
+    cmd: QS
+    syntax: "QS /* <FLID>"
+  - id: delete_hsf
+    cmd: QS
+    syntax: "QS * <FLID>"
+  - id: route_display
+    cmd: QU
+    syntax: "QU <minutes> <FLID>"
+    notes: "/M for max length. QU <FLID> clears one, QU clears all."
+  - id: direct_to
+    cmd: QU
+    syntax: "QU <fix> [<fix>...] <FLID>"
+    voice: true
+  - id: amend_readout
+    cmd: AM
+    syntax: "AM <FLID>"
+  - id: amend_field
+    cmd: AM
+    syntax: "AM <FLID> <TYP|BCN|SPD|ALT|RMK> <value>"
+  - id: amend_route
+    cmd: AM
+    syntax: "AM <FLID> RTE <route>"
+    notes: "Up arrow typed with [ , down arrow with ]"
+  - id: start_track
+    cmd: QT
+    syntax: "QT <location> <ACID>"
+  - id: drop_track
+    cmd: QX
+    syntax: "QX <FLID>"
+    voice: true
+  - id: point_out
+    cmd: QP
+    syntax: "QP <sector> <FLID>"
+  - id: point_out_ack
+    cmd: QP
+    syntax: "QP A <FLID>"
+  - id: point_out_clear
+    cmd: QP
+    syntax: "QP <FLID>"
+  - id: halo
+    cmd: QP
+    syntax: "QP J <FLID>"
+    notes: "QP T <FLID> for reduced separation halo"
+  - id: freeze_track
+    cmd: QH
+    syntax: "QH F <location> <FLID>"
+  - id: activate_flight_plan
+    cmd: DM
+    syntax: "DM <ACID>"
+  - id: flight_plan_readout
+    cmd: QF
+    syntax: "QF <FLID>"
+    voice: true
+  - id: flight_plan_editor
+    cmd: SR
+    syntax: "SR <FLID>"
+  - id: vfr_flight_plan
+    cmd: VP
+    syntax: "VP <type> <route> <FLID>"
+  - id: beacon_code
+    cmd: QB
+    syntax: "QB [<code>] <ACID>"
+    notes: "Also QB <equipment> <FLID>, QB /v|/r|/t <FLID>, QB <code1> <code2>... for the code view"
+  - id: quick_look
+    cmd: QL
+    syntax: "QL <sector> ..."
+  - id: range_bearing
+    cmd: LA
+    syntax: "LA <loc1> <loc2> [/<speed>|T]"
+    notes: "LB <fix> <loc|track>, LC <fix>/<time> <track>"
+  - id: crr_group
+    cmd: LF
+    syntax: "LF <location> <label> [aircraft]"
+  - id: altimeter_view
+    cmd: AR
+    syntax: "AR <station>"
+    notes: "QD <station> also works. QD <low>B<high> sets altitude limits."
+  - id: weather_view
+    cmd: WR
+    syntax: "WR <station>"
+    notes: "WR R <station> prints the report in the Response Area"
+  - id: geomap
+    cmd: MR
+    syntax: "MR [<GeoMap>]"
+  - id: force_transfer
+    cmd: RF
+    syntax: "RF <FLID> <facility>"
+
+implied:
+  - id: handoff
+    syntax: "<sector> <FLID>"
+    notes: "Initiate handoff. Bare <FLID> accepts/recalls or toggles LDB/FDB."
+    voice: true
+  - id: on_frequency
+    syntax: "//<FLID>"
+    voice: true
+  - id: position
+    syntax: "<1-9> <FLID>"
+  - id: leader_length
+    syntax: "/<0-3> <FLID>"
+
+modifiers:
+  logic_override: "/OK"   # QQ uses /TT or ///
+  multiple_flids: "FLID1/FLID2/FLID3"   # supported by some commands, e.g. QQ, QU, LF
